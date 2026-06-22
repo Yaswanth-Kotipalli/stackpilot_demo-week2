@@ -1,8 +1,14 @@
+import { useState } from 'react'
 import { useAuth } from './contexts/AuthContext'
 import AuthForm from './components/AuthForm'
+import Layout from './components/Layout'
+import Dashboard from './pages/Dashboard'
+import NewPipeline from './pages/NewPipeline'
 
 export default function App() {
   const { user, loading } = useAuth()
+  const [page, setPage] = useState('dashboard') // 'dashboard' | 'new'
+  const [editTarget, setEditTarget] = useState(null)
 
   if (loading) {
     return (
@@ -14,13 +20,27 @@ export default function App() {
 
   if (!user) return <AuthForm />
 
+  function handleEdit(pipeline) {
+    setEditTarget(pipeline)
+    setPage('new')
+  }
+
+  function handleNavigate(dest) {
+    if (dest !== 'new') setEditTarget(null)
+    setPage(dest)
+  }
+
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-indigo-400 mb-2">StackPilot</h1>
-        <p className="text-gray-400">Logged in as {user.email}</p>
-        <p className="text-gray-600 mt-2 text-sm">Dashboard coming in Step 5</p>
-      </div>
-    </div>
+    <Layout page={page} onNavigate={handleNavigate}>
+      {page === 'dashboard' && (
+        <Dashboard onNavigate={handleNavigate} onEdit={handleEdit} />
+      )}
+      {page === 'new' && (
+        <NewPipeline
+          onNavigate={handleNavigate}
+          editPipeline={editTarget}
+        />
+      )}
+    </Layout>
   )
 }
