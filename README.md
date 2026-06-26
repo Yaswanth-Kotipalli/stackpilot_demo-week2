@@ -1,48 +1,71 @@
-# StackPilot — AI Cloud-Architecture Assistant
+# StackPilot — AI Cloud Architecture Assistant
 
-StackPilot is an interactive web-based helper designed to estimate, analyze, and optimize monthly cloud infrastructure costs. Users can input their application specs (MAUs, storage sizes, DB type, compute layers) and immediately get a visual comparison of a standard "default" architecture versus a cost-optimized alternative, along with a breakdown of recommended services.
+> **🚀 Live App → [https://stackpilot-yash.netlify.app](https://stackpilot-yash.netlify.app)**
+
+StackPilot is an interactive, cost-focused cloud architecture assistant. Input your workload specs (monthly requests, storage, team size, SLA) and instantly get a tailored, cost-optimized cloud stack with a side-by-side comparison against the AWS default baseline — including a step-by-step deployment pathway.
+
+---
+
+## 🌐 Live Links
+
+| Resource | URL |
+|----------|-----|
+| **Production App** | [https://stackpilot-yash.netlify.app](https://stackpilot-yash.netlify.app) |
+| **Netlify Dashboard** | [https://app.netlify.com/projects/stackpilot-yash](https://app.netlify.com/projects/stackpilot-yash) |
+| **GitHub Repo** | [FAU-AI-HootCamp-Summer-2026/week2-Yaswanth-Kotipalli](https://github.com/FAU-AI-HootCamp-Summer-2026/week2-Yaswanth-Kotipalli) |
+
+---
+
+## ✨ Features
+
+- **🔍 Explore Page** — 8 pre-built real-world stacks (SaaS MVP, E-commerce, AI/ML, Data Pipeline, Mobile Backend, High-Scale API, Enterprise SaaS, Static Blog)
+- **📋 Requirements Configurator** — Workload type, monthly requests, storage, team size, SLA requirement, region, and optional services (auth, DB, monitoring, email)
+- **💡 Recommender Engine** — Deterministic engine using real 2025 pricing from 20+ providers (Vercel, Render, Railway, Cloudflare, Modal, Replicate, Supabase, Neon, PlanetScale, Backblaze, Resend, Sentry, etc.)
+- **📊 4-Tab Results View**:
+  - **Overview** — Services with pros/cons and pricing links
+  - **Architecture** — Visual layered stack diagram
+  - **Deployment Pathway** — Expandable step-by-step deploy guide with time estimates and docs links
+  - **vs Default** — Side-by-side comparison table + annual cost projection
+- **💾 Saved Pipelines** — Sign in to save, edit, and delete your architectures
+- **🗺️ Flow Diagrams** — Full Mermaid diagrams in [`diagrams.md`](./diagrams.md)
 
 ---
 
 ## Architecture Overview
 
-```
-                      +-----------------------------+
-                      |                             |
-                      |    React + Vite Frontend    |
-                      |       (Tailwind CSS)        |
-                      |                             |
-                      +---+---------------------+---+
-                          |                     |
-          1. Authenticate |                     | 2. CRUD Pipelines
-          with Supabase   |                     |    via Client SDK
-          Auth            v                     v
-                +---------+-------+     +-------+---------+
-                |                 |     |                 |
-                |  Supabase Auth  |     |  PostgreSQL DB  |
-                |    (GoTrue)     |     |  (With RLS)     |
-                |                 |     |                 |
-                +-----------------+     +-----------------+
-                         ^                       ^
-                         |                       |
-                         +-----------+-----------+
-                                     |
-                                     | Managed inside
-                                     | Supabase Platform
-```
+```mermaid
+graph TB
+    subgraph Browser ["🌐 Browser (React 19 + Tailwind v4)"]
+        UI[React UI]
+        CTX[AuthContext / Supabase Session]
+        REC[Recommender Engine\nDeterministic JS — real 2025 pricing]
+    end
 
-*   **Frontend**: Built with React, TypeScript, and Vite. Staged and hosted as a static Single Page App. Styled dynamically using Tailwind CSS.
-*   **Backend & DB (Supabase)**:
-    *   **Supabase Auth** handles user signup, login, session validation, and issues JWTs.
-    *   **Postgres Database** stores saved configurations. Security is maintained client-side using Row Level Security (RLS) policies checking `auth.uid() = user_id`.
-*   **Deployment**: Hosted on **Netlify** with custom environmental variables mapped to the Supabase endpoint.
-*   **CI/CD Pipeline**: Configured via **GitHub Actions** to compile TypeScript and run production build tests automatically on every branch commit or pull request.
+    subgraph Edge ["☁️ Netlify Edge / CDN"]
+        CDN[Global CDN\n330+ PoPs]
+    end
+
+    subgraph Supabase ["🗄️ Supabase (BaaS)"]
+        AUTH[Auth — JWT + RLS]
+        PG[Postgres DB — RLS Policies]
+    end
+
+    subgraph GitHub ["🔧 GitHub"]
+        REPO[main branch]
+        CI[GitHub Actions CI]
+    end
+
+    UI -- REST --> AUTH
+    UI -- PostgREST --> PG
+    PG -- RLS check --> AUTH
+    CDN -- serves --> UI
+    CI -- auto-deploy --> CDN
+    REPO --> CI
+```
 
 ---
 
 ## Entity Relationship Diagram (ERD)
-
-The database links Supabase Auth metadata records to public user pipeline configurations.
 
 ```mermaid
 erDiagram
@@ -66,19 +89,44 @@ erDiagram
 
 ---
 
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Frontend** | React 19, Vite 8, Tailwind CSS v4 |
+| **Backend / DB** | Supabase (Postgres + Auth + RLS) |
+| **Recommender** | Deterministic JS engine — real 2025 pricing |
+| **Hosting** | Netlify (CDN, SPA redirects) |
+| **CI/CD** | GitHub Actions + Netlify auto-deploy |
+| **Auth** | Supabase GoTrue (JWT) |
+
+---
+
+## Supported Workload Types
+
+| Type | Budget Tier | Performance Tier | Enterprise Tier |
+|------|------------|-----------------|----------------|
+| **Web App** | Render Starter ($7) | Render Standard ($25) | Railway Pro ($20) |
+| **API / Backend** | Cloudflare Workers Free ($0) | CF Workers Paid ($5) | Fly.io ($6) |
+| **Static Site** | Vercel Hobby ($0) | Vercel Pro ($20) | CF Pages ($20) |
+| **Data Pipeline** | Modal CPU ($12) | Modal GPU A10G ($90) | Prefect Cloud ($100) |
+| **ML Inference** | Replicate ($20) | Modal A100 ($200) | Together AI ($500) |
+| **E-commerce** | Vercel Pro + Edge ($20) | Shopify Plus ($2000) | Medusa + Railway ($40) |
+| **Mobile Backend** | Supabase Free ($0) | Supabase Pro ($25) | Firebase Blaze ($50) |
+
+---
+
 ## Installation & Setup
 
-Follow these steps to run the application in a local development environment.
-
 ### Prerequisites
-*   Node.js (v18 or higher recommended)
-*   npm (v9 or higher)
-*   A free Supabase account
+- Node.js v18+
+- npm v9+
+- A free [Supabase](https://supabase.com) account
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/your-username/stackpilot.git
-cd stackpilot
+git clone https://github.com/FAU-AI-HootCamp-Summer-2026/week2-Yaswanth-Kotipalli.git
+cd week2-Yaswanth-Kotipalli
 ```
 
 ### 2. Install Dependencies
@@ -87,61 +135,71 @@ npm install
 ```
 
 ### 3. Setup Environment Variables
-Create a `.env` file in the root directory by copying the sample template:
 ```bash
 cp .env.example .env
 ```
-Open `.env` and fill in your Supabase connection parameters:
+Edit `.env`:
 ```env
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anonymous-public-api-key
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
 ### 4. Database Setup
-1.  Log in to your [Supabase Dashboard](https://supabase.com).
-2.  Create a new project.
-3.  Navigate to the **SQL Editor** in the left sidebar.
-4.  Copy the migration SQL schema from `supabase/migrations/20260622_create_pipelines_table.sql` and run it to create the `pipelines` table and configure Row Level Security.
+1. Log in to [Supabase Dashboard](https://supabase.com)
+2. Open **SQL Editor** and run the migration:
+   `supabase/migrations/20260622000001_create_pipelines.sql`
 
-### 5. Run the Local Development Server
+### 5. Run Locally
 ```bash
 npm run dev
+# → http://localhost:5173
 ```
-Open the browser link displayed in your terminal (typically `http://localhost:5173`) to view the application.
+
+---
+
+## Deployment
+
+### Netlify (Production)
+Deployed at **[https://stackpilot-yash.netlify.app](https://stackpilot-yash.netlify.app)**
+
+```bash
+npm run build          # builds to dist/
+netlify deploy --prod --dir=dist
+```
+
+Environment variables to set in Netlify dashboard:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+### Auto-push Script
+Changes are automatically committed and pushed every 90 seconds:
+```bash
+bash scripts/autopush.sh
+```
 
 ---
 
 ## Usage Guide
 
-1.  **Register/Login**: Open the application. Sign up for an account using your email and password, or log in if you already have one.
-2.  **Configure Workload Requirements**:
-    *   Adjust the **Monthly Active Users (MAUs)** slider.
-    *   Input the required **File Storage (GB)**.
-    *   Select the **Compute Workload Type** (e.g., Static Hosting, Light API Server, or Heavy Processing).
-    *   Choose the **Database Model** (Relational or Document-based).
-3.  **View Architecture Analysis**: Observe the live price charts updating. View the "Default Architecture" side-by-side with the "Optimized Architecture" to see where cost savings originate.
-4.  **Save Your Architecture**: Enter a name for your pipeline in the form input (e.g., "Production Landing Page") and click **Save Pipeline**.
-5.  **Manage Pipelines (CRUD)**:
-    *   View your saved architectures list on the Dashboard.
-    *   Click on a saved pipeline to load its parameters back into the form.
-    *   Change parameters and click **Save** (runs an update).
-    *   Click **Delete** next to any entry to remove it permanently.
+1. **Explore** — Browse 8 pre-built stacks on the Explore page (no login required)
+2. **Configure** — Click _+ New pipeline_ and fill in your workload requirements
+3. **Analyze** — View the 4-tab results: Overview, Architecture, Pathway, and Comparison
+4. **Save** — Sign in and save your pipeline to revisit later from the Dashboard
+5. **Manage** — Edit or delete saved pipelines from the Dashboard
 
 ---
 
-## Deployment Notes
+## Flow Diagrams
 
-This project is optimized for deployment on **Netlify**.
+See [`diagrams.md`](./diagrams.md) for 10 Mermaid diagrams covering:
+- Overall application flow
+- Authentication sequence (JWT + RLS)
+- Recommender engine decision tree
+- Compute & database provider selection matrices
+- CRUD operations with Supabase RLS
+- Deployment pathway phases
+- Technology architecture
 
-### Deploying manually or linking GitHub:
-1.  Log in to [Netlify](https://netlify.com) and click **Add New Site** -> **Import from an existing project**.
-2.  Select your GitHub repository.
-3.  Configure the build parameters:
-    *   **Build command**: `npm run build`
-    *   **Publish directory**: `dist`
-4.  Under **Environment Variables**, add:
-    *   `VITE_SUPABASE_URL` (matching your Supabase project URL)
-    *   `VITE_SUPABASE_ANON_KEY` (matching your Supabase anonymous API key)
-5.  Deploy the site. Netlify will rebuild the application whenever changes are pushed to your linked branch.
+---
 
-Live Deployment URL: [LIVE_URL](https://stackpilot.netlify.app)
+*Built for FAU AI HootCamp Summer 2026 — Week 2*
