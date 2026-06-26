@@ -7,89 +7,61 @@ export default function Layout({ children, page, onNavigate }) {
     try { await signOut() } catch (_) { /* ignore */ }
   }
 
-  const navItems = [
-    { id: 'explore',   label: '🔍 Explore' },
-    { id: 'new',       label: '+ New pipeline' },
-    { id: 'dashboard', label: 'Dashboard' },
-  ]
-
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+    <div className="min-h-screen bg-blue-50 text-slate-900">
+
       {/* Top nav */}
-      <nav className="border-b border-gray-800 bg-gray-950/90 backdrop-blur sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+      <nav className="border-b border-blue-100 bg-white shadow-sm sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
           {/* Logo */}
           <button
             onClick={() => onNavigate('dashboard')}
-            className="flex items-center gap-2 group shrink-0"
+            className="flex items-center gap-2 group"
           >
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-sm font-bold shadow">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white text-sm font-bold shadow-md shadow-blue-200">
               ✦
             </div>
-            <span className="text-indigo-400 font-bold text-base tracking-tight group-hover:text-indigo-300 transition-colors">
+            <span className="text-blue-700 font-extrabold text-base tracking-tight group-hover:text-blue-600 transition-colors">
               StackPilot
             </span>
           </button>
 
           {/* Nav links */}
-          <div className="flex items-center gap-1">
-            {/* Explore — always visible */}
-            <button
-              onClick={() => onNavigate('explore')}
-              className={`text-sm px-3 py-1.5 rounded-lg transition-colors ${
-                page === 'explore'
-                  ? 'bg-gray-800 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              🔍 Explore
-            </button>
-
-            {user && (
-              <>
-                <button
-                  onClick={() => onNavigate('new')}
-                  className={`text-sm px-3 py-1.5 rounded-lg transition-colors ${
-                    page === 'new'
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-gray-400 hover:text-white'
-                  }`}
-                >
-                  + New pipeline
-                </button>
-                <button
-                  onClick={() => onNavigate('dashboard')}
-                  className={`text-sm px-3 py-1.5 rounded-lg transition-colors ${
-                    page === 'dashboard'
-                      ? 'bg-gray-800 text-white'
-                      : 'text-gray-400 hover:text-white'
-                  }`}
-                >
-                  Dashboard
-                </button>
-                <button
-                  onClick={handleSignOut}
-                  className="text-sm text-gray-600 hover:text-gray-400 transition-colors ml-2"
-                >
-                  Sign out
-                </button>
-              </>
-            )}
-
-            {!user && (
+          {user && (
+            <div className="flex items-center gap-1">
               <button
-                onClick={() => onNavigate('auth')}
-                className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition-colors"
+                onClick={() => onNavigate('new')}
+                className={`text-sm px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  page === 'new'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-blue-600 hover:bg-blue-50'
+                }`}
               >
-                Sign in
+                + New pipeline
               </button>
-            )}
-          </div>
+              <button
+                onClick={() => onNavigate('dashboard')}
+                className={`text-sm px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  page === 'dashboard'
+                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                    : 'text-slate-500 hover:text-blue-600 hover:bg-blue-50'
+                }`}
+              >
+                Dashboard
+              </button>
+              <button
+                onClick={handleSignOut}
+                className="text-sm text-slate-400 hover:text-red-500 transition-colors ml-2 px-2 py-1.5"
+              >
+                Sign out
+              </button>
+            </div>
+          )}
         </div>
       </nav>
 
       {/* Page content */}
-      <main className="max-w-5xl mx-auto px-4 py-8">
+      <main className="max-w-5xl mx-auto px-5 py-8">
         {children}
       </main>
     </div>
