@@ -2,49 +2,29 @@ import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 
 const CATEGORY_LABELS = {
-  compute:    'Compute',
-  database:   'Database',
-  storage:    'Storage',
-  cdn:        'CDN',
-  auth:       'Auth',
-  monitoring: 'Monitoring',
-  email:      'Email',
+  compute: 'Compute', database: 'Database', storage: 'Storage',
+  cdn: 'CDN', auth: 'Auth', monitoring: 'Monitoring', email: 'Email',
 }
-
 const CATEGORY_ICONS = {
-  compute:    '⚙️',
-  database:   '🗄️',
-  storage:    '📦',
-  cdn:        '🌐',
-  auth:       '🔐',
-  monitoring: '📊',
-  email:      '✉️',
+  compute: '⚙️', database: '🗄️', storage: '📦',
+  cdn: '🌐', auth: '🔐', monitoring: '📊', email: '✉️',
 }
-
 const TIER_LABEL = {
-  budget:      '🟢 Budget tier',
-  performance: '🔵 Performance tier',
-  enterprise:  '🟣 Enterprise tier',
+  budget: '🟢 Budget tier', performance: '🔵 Performance tier', enterprise: '🟣 Enterprise tier',
 }
-
-const PHASE_COLORS = {
-  'Foundation':    'indigo',
-  'Data Layer':    'cyan',
-  'Deployment':    'violet',
-  'Performance':   'orange',
-  'Observability': 'yellow',
-  'Communication': 'pink',
-  'Launch':        'green',
+const PHASE_DOT = {
+  'Foundation': 'bg-blue-500', 'Data Layer': 'bg-cyan-500', 'Deployment': 'bg-violet-500',
+  'Performance': 'bg-orange-500', 'Observability': 'bg-yellow-500',
+  'Communication': 'bg-pink-500', 'Launch': 'bg-green-500',
 }
-
-const LAYER_COLORS = {
-  blue:   'bg-blue-900/30 border-blue-700/50 text-blue-300',
-  orange: 'bg-orange-900/30 border-orange-700/50 text-orange-300',
-  indigo: 'bg-indigo-900/30 border-indigo-700/50 text-indigo-300',
-  purple: 'bg-purple-900/30 border-purple-700/50 text-purple-300',
-  green:  'bg-green-900/30 border-green-700/50 text-green-300',
-  yellow: 'bg-yellow-900/30 border-yellow-700/50 text-yellow-300',
-  cyan:   'bg-cyan-900/30 border-cyan-700/50 text-cyan-300',
+const LAYER_STYLE = {
+  blue:   'bg-blue-50 border-blue-200 text-blue-800',
+  orange: 'bg-orange-50 border-orange-200 text-orange-800',
+  indigo: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+  purple: 'bg-purple-50 border-purple-200 text-purple-800',
+  green:  'bg-green-50 border-green-200 text-green-800',
+  yellow: 'bg-yellow-50 border-yellow-200 text-yellow-800',
+  cyan:   'bg-cyan-50 border-cyan-200 text-cyan-800',
 }
 
 function fmt(n) { return `$${Number(n).toFixed(2)}` }
@@ -54,261 +34,203 @@ export default function ResultsView({ result, onSave, onBack, saving }) {
   const [activeTab, setActiveTab] = useState('overview')
   const [expandedStep, setExpandedStep] = useState(null)
 
-  const {
-    tier, services, defaultCost, optimizedCost, savings,
-    deploymentPathway, architectureLayers,
-  } = result
-
+  const { tier, services, defaultCost, optimizedCost, savings,
+          deploymentPathway, architectureLayers } = result
   const savingsPct = defaultCost > 0 ? Math.round((savings / defaultCost) * 100) : 0
 
   const tabs = [
-    { id: 'overview',      label: '📊 Overview' },
-    { id: 'architecture',  label: '🏗️ Architecture' },
-    { id: 'pathway',       label: '🗺️ Deployment Pathway' },
-    { id: 'comparison',    label: '⚖️ vs Default' },
+    { id: 'overview',     label: '📊 Overview' },
+    { id: 'architecture', label: '🏗️ Architecture' },
+    { id: 'pathway',      label: '🗺️ Pathway' },
+    { id: 'comparison',   label: '⚖️ vs Default' },
   ]
 
   return (
     <div className="space-y-5">
 
-      {/* Cost comparison banner */}
+      {/* Cost banner */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-gray-800/80 border border-gray-700/80 rounded-2xl p-4 text-center">
-          <div className="text-xs text-gray-500 uppercase tracking-widest mb-1">AWS Default</div>
-          <div className="text-2xl font-bold text-gray-300">{fmt(defaultCost)}</div>
-          <div className="text-xs text-gray-600 mt-0.5">/month</div>
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
+          <div className="text-xs text-slate-400 uppercase tracking-widest mb-1">AWS Default</div>
+          <div className="text-2xl font-extrabold text-slate-700">{fmt(defaultCost)}</div>
+          <div className="text-xs text-slate-400 mt-0.5">/month</div>
         </div>
-        <div className="bg-gradient-to-b from-green-900/40 to-green-900/20 border border-green-700/50 rounded-2xl p-4 text-center shadow-lg shadow-green-900/20">
-          <div className="text-xs text-green-400 uppercase tracking-widest mb-1">You save</div>
-          <div className="text-2xl font-bold text-green-400">{fmt(savings)}</div>
+        <div className="bg-green-50 border border-green-200 rounded-2xl p-4 text-center shadow-sm">
+          <div className="text-xs text-green-600 uppercase tracking-widest mb-1">You save</div>
+          <div className="text-2xl font-extrabold text-green-600">{fmt(savings)}</div>
           <div className="text-xs text-green-500 mt-0.5">{savingsPct}% cheaper</div>
         </div>
-        <div className="bg-gradient-to-b from-indigo-900/40 to-indigo-900/20 border border-indigo-700/50 rounded-2xl p-4 text-center shadow-lg shadow-indigo-900/20">
-          <div className="text-xs text-indigo-400 uppercase tracking-widest mb-1">Optimized</div>
-          <div className="text-2xl font-bold text-indigo-300">{fmt(optimizedCost)}</div>
-          <div className="text-xs text-indigo-600 mt-0.5">/month</div>
+        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center shadow-sm">
+          <div className="text-xs text-blue-600 uppercase tracking-widest mb-1">Optimized</div>
+          <div className="text-2xl font-extrabold text-blue-700">{fmt(optimizedCost)}</div>
+          <div className="text-xs text-blue-400 mt-0.5">/month</div>
         </div>
       </div>
 
       {/* Tier badge */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-gray-500">Recommended tier:</span>
-        <span className="text-xs font-semibold bg-gray-800 border border-gray-700 px-2.5 py-1 rounded-full text-gray-300">
+        <span className="text-xs text-slate-400">Recommended tier:</span>
+        <span className="text-xs font-semibold bg-blue-50 border border-blue-200 text-blue-700 px-2.5 py-1 rounded-full">
           {TIER_LABEL[tier]}
         </span>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-gray-900/80 border border-gray-800 rounded-xl p-1">
+      <div className="flex gap-1 bg-slate-100 border border-slate-200 rounded-xl p-1">
         {tabs.map(t => (
-          <button
-            key={t.id}
-            onClick={() => setActiveTab(t.id)}
-            className={`flex-1 text-xs py-2 px-1 rounded-lg font-medium transition-all ${
-              activeTab === t.id
-                ? 'bg-indigo-600 text-white shadow-md'
-                : 'text-gray-500 hover:text-gray-300'
+          <button key={t.id} onClick={() => setActiveTab(t.id)}
+            className={`flex-1 text-xs py-2 px-1 rounded-lg font-semibold transition-all ${
+              activeTab === t.id ? 'bg-white text-blue-700 shadow-sm border border-blue-100' : 'text-slate-500 hover:text-slate-700'
             }`}
-          >
-            {t.label}
-          </button>
+          >{t.label}</button>
         ))}
       </div>
 
-      {/* ── Tab: Overview ── */}
+      {/* ── Overview ── */}
       {activeTab === 'overview' && (
         <div className="space-y-2">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
-            Recommended Stack
-          </h3>
+          <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Recommended Stack</h3>
           {services.map((svc, i) => (
-            <div
-              key={i}
-              className="bg-gray-800/70 border border-gray-700/80 rounded-xl px-4 py-3.5 hover:border-gray-600 transition-all"
-            >
+            <div key={i} className="bg-white border border-slate-200 rounded-xl px-4 py-3.5 hover:border-blue-300 hover:shadow-sm transition-all">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
                   <span className="text-xl mt-0.5 shrink-0">{CATEGORY_ICONS[svc.category] ?? '☁️'}</span>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-white">
-                      {svc.provider}
-                      <span className="text-gray-400 font-normal"> — {svc.service}</span>
+                    <div className="text-sm font-bold text-slate-800">
+                      {svc.provider}<span className="text-slate-400 font-normal"> — {svc.service}</span>
                     </div>
-                    <div className="text-xs text-gray-500 mt-0.5">{CATEGORY_LABELS[svc.category]} · {svc.note}</div>
+                    <div className="text-xs text-slate-500 mt-0.5">{CATEGORY_LABELS[svc.category]} · {svc.note}</div>
                     {svc.pros && (
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {svc.pros.map((p, pi) => (
-                          <span key={pi} className="text-xs bg-green-900/30 text-green-400 border border-green-800/50 px-2 py-0.5 rounded-full">
-                            ✓ {p}
-                          </span>
+                          <span key={pi} className="text-xs bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full">✓ {p}</span>
                         ))}
                       </div>
                     )}
                     {svc.cons && (
                       <div className="flex flex-wrap gap-1.5 mt-1.5">
                         {svc.cons.map((c, ci) => (
-                          <span key={ci} className="text-xs bg-red-900/20 text-red-400 border border-red-800/40 px-2 py-0.5 rounded-full">
-                            ⚠ {c}
-                          </span>
+                          <span key={ci} className="text-xs bg-orange-50 text-orange-600 border border-orange-200 px-2 py-0.5 rounded-full">⚠ {c}</span>
                         ))}
                       </div>
                     )}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className={`text-sm font-bold ${svc.cost === 0 ? 'text-green-400' : 'text-indigo-300'}`}>
+                  <div className={`text-sm font-extrabold ${svc.cost === 0 ? 'text-green-600' : 'text-blue-700'}`}>
                     {svc.cost === 0 ? 'Free' : fmt(svc.cost)}
                   </div>
-                  <div className="text-xs text-gray-600 mt-0.5">/ mo</div>
+                  <div className="text-xs text-slate-400 mt-0.5">/ mo</div>
                   {svc.link && (
-                    <a
-                      href={svc.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs text-indigo-500 hover:text-indigo-400 mt-1 block"
-                    >
-                      Pricing ↗
-                    </a>
+                    <a href={svc.link} target="_blank" rel="noreferrer"
+                      className="text-xs text-blue-500 hover:text-blue-600 mt-1 block">Pricing ↗</a>
                   )}
                 </div>
               </div>
             </div>
           ))}
 
-          {/* Savings progress bar */}
+          {/* Savings bar */}
           {defaultCost > 0 && (
-            <div className="mt-4 bg-gray-800/50 border border-gray-700/50 rounded-xl p-4">
-              <div className="flex justify-between text-xs text-gray-500 mb-2">
+            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+              <div className="flex justify-between text-xs text-slate-500 mb-2">
                 <span>Optimized: {fmt(optimizedCost)}</span>
                 <span>AWS Default: {fmt(defaultCost)}</span>
               </div>
-              <div className="h-3 bg-gray-700 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-indigo-600 to-indigo-400 rounded-full transition-all"
-                  style={{ width: `${Math.min(100, (optimizedCost / defaultCost) * 100)}%` }}
-                />
+              <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-blue-500 to-blue-400 rounded-full"
+                  style={{ width: `${Math.min(100, (optimizedCost / defaultCost) * 100)}%` }} />
               </div>
-              <p className="text-xs text-gray-600 mt-2 text-center">
-                Your stack costs <span className="text-green-400 font-semibold">{savingsPct}% less</span> than the AWS default baseline
+              <p className="text-xs text-slate-500 mt-2 text-center">
+                Your stack costs <span className="text-green-600 font-bold">{savingsPct}% less</span> than the AWS baseline
               </p>
             </div>
           )}
         </div>
       )}
 
-      {/* ── Tab: Architecture ── */}
+      {/* ── Architecture ── */}
       {activeTab === 'architecture' && (
         <div className="space-y-3">
-          <p className="text-xs text-gray-500">Architecture layers from user to data store:</p>
+          <p className="text-xs text-slate-500">Architecture layers from users to data store:</p>
           {architectureLayers?.map((layer, i) => (
             <div key={i} className="relative">
-              <div className={`border rounded-xl px-5 py-3.5 ${LAYER_COLORS[layer.color] ?? LAYER_COLORS.indigo}`}>
+              <div className={`border rounded-xl px-5 py-3.5 ${LAYER_STYLE[layer.color] ?? LAYER_STYLE.blue}`}>
                 <div className="flex items-center gap-3">
                   <span className="text-2xl">{layer.icon}</span>
                   <div>
-                    <div className="font-semibold text-sm">{layer.layer}</div>
-                    <div className="text-xs opacity-80 mt-0.5">{layer.description}</div>
+                    <div className="font-bold text-sm">{layer.layer}</div>
+                    <div className="text-xs opacity-70 mt-0.5">{layer.description}</div>
                   </div>
                 </div>
               </div>
               {i < (architectureLayers.length - 1) && (
                 <div className="flex justify-center my-1">
-                  <div className="w-0.5 h-4 bg-gray-700" />
+                  <div className="w-0.5 h-4 bg-slate-200" />
                 </div>
               )}
             </div>
           ))}
-
-          <div className="mt-4 bg-gray-800/40 border border-gray-700/50 rounded-xl p-4">
-            <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">Why this stack?</h4>
-            <p className="text-xs text-gray-400 leading-relaxed">
-              This architecture is optimized for your <strong className="text-gray-200">
-              {result.tier}</strong> tier. Each service was selected based on your monthly request volume,
-              storage needs, team size, and SLA requirements — matched against real 2025 pricing tiers
-              from each provider. The default AWS baseline comparison uses standard on-demand pricing
-              for equivalent compute, storage, and managed services.
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Why this stack?</h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              This architecture is optimized for your <strong>{result.tier}</strong> tier, based on
+              your monthly request volume, storage needs, team size, and SLA requirements — matched
+              against real 2025 pricing. The AWS baseline uses standard on-demand pricing.
             </p>
           </div>
         </div>
       )}
 
-      {/* ── Tab: Deployment Pathway ── */}
+      {/* ── Deployment Pathway ── */}
       {activeTab === 'pathway' && (
         <div className="space-y-3">
-          <p className="text-xs text-gray-500 mb-4">
-            Step-by-step deployment pathway for your recommended stack.
-            Estimated total: <span className="text-indigo-400 font-semibold">
-              ~{deploymentPathway?.length * 1.5 | 0}–{deploymentPathway?.length * 2.5 | 0} hours
+          <p className="text-xs text-slate-500 mb-4">
+            Estimated total: <span className="text-blue-600 font-bold">
+              ~{(deploymentPathway?.length * 1.5) | 0}–{(deploymentPathway?.length * 2.5) | 0} hours
             </span> from zero to production.
           </p>
-
           {deploymentPathway?.map((step, i) => {
             const isExpanded = expandedStep === i
-            const phaseColor = PHASE_COLORS[step.phase] ?? 'indigo'
-            const colorMap = {
-              indigo: 'bg-indigo-900/40 border-indigo-700/60 text-indigo-300',
-              cyan:   'bg-cyan-900/40 border-cyan-700/60 text-cyan-300',
-              violet: 'bg-violet-900/40 border-violet-700/60 text-violet-300',
-              orange: 'bg-orange-900/40 border-orange-700/60 text-orange-300',
-              yellow: 'bg-yellow-900/40 border-yellow-700/60 text-yellow-300',
-              pink:   'bg-pink-900/40 border-pink-700/60 text-pink-300',
-              green:  'bg-green-900/40 border-green-700/60 text-green-300',
-            }
+            const dotColor = PHASE_DOT[step.phase] ?? 'bg-blue-500'
             return (
-              <div key={i} className="border border-gray-700/80 bg-gray-800/40 rounded-xl overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setExpandedStep(isExpanded ? null : i)}
-                  className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-gray-800/70 transition-all text-left"
+              <div key={i} className="border border-slate-200 bg-white rounded-xl overflow-hidden shadow-sm">
+                <button type="button" onClick={() => setExpandedStep(isExpanded ? null : i)}
+                  className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-blue-50/50 transition-all text-left"
                 >
-                  {/* Step number */}
-                  <div className="w-8 h-8 rounded-full bg-indigo-600/20 border border-indigo-600/40 text-indigo-400 text-xs font-bold flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold flex items-center justify-center shrink-0">
                     {i + 1}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${colorMap[phaseColor]}`}>
-                        {step.phase}
-                      </span>
-                      <span className="text-sm font-semibold text-white">{step.title}</span>
+                      <span className={`w-2 h-2 rounded-full ${dotColor} shrink-0`} />
+                      <span className="text-xs text-slate-500 font-medium">{step.phase}</span>
+                      <span className="text-sm font-bold text-slate-800">{step.title}</span>
                     </div>
-                    <div className="text-xs text-gray-500 mt-0.5">{step.estimatedTime}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">{step.estimatedTime}</div>
                   </div>
-                  <span className="text-gray-600 text-sm">{isExpanded ? '▲' : '▼'}</span>
+                  <span className="text-slate-400 text-sm">{isExpanded ? '▲' : '▼'}</span>
                 </button>
-
                 {isExpanded && (
-                  <div className="px-4 pb-4 border-t border-gray-700/50">
-                    <p className="text-sm text-gray-400 mt-3 mb-3 leading-relaxed">{step.description}</p>
-
-                    <h5 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">Steps</h5>
+                  <div className="px-4 pb-4 border-t border-slate-100">
+                    <p className="text-sm text-slate-600 mt-3 mb-3 leading-relaxed">{step.description}</p>
+                    <h5 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Steps</h5>
                     <ol className="space-y-1.5 mb-4">
                       {step.actions.map((action, ai) => (
-                        <li key={ai} className="flex items-start gap-2 text-xs text-gray-300">
-                          <span className="w-4 h-4 rounded bg-indigo-900/40 text-indigo-400 flex items-center justify-center shrink-0 font-medium">
-                            {ai + 1}
-                          </span>
+                        <li key={ai} className="flex items-start gap-2 text-xs text-slate-700">
+                          <span className="w-4 h-4 rounded bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 font-semibold">{ai + 1}</span>
                           {action}
                         </li>
                       ))}
                     </ol>
-
                     <div className="flex items-center flex-wrap gap-2">
-                      <span className="text-xs text-gray-600">Tools:</span>
+                      <span className="text-xs text-slate-400">Tools:</span>
                       {step.tools.map((tool, ti) => (
-                        <span key={ti} className="text-xs bg-gray-700/60 text-gray-300 px-2 py-0.5 rounded-full border border-gray-600/50">
-                          {tool}
-                        </span>
+                        <span key={ti} className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">{tool}</span>
                       ))}
                       {step.docs && (
-                        <a
-                          href={step.docs}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="ml-auto text-xs text-indigo-500 hover:text-indigo-400"
-                        >
-                          📖 Docs ↗
-                        </a>
+                        <a href={step.docs} target="_blank" rel="noreferrer"
+                          className="ml-auto text-xs text-blue-500 hover:text-blue-600">📖 Docs ↗</a>
                       )}
                     </div>
                   </div>
@@ -319,70 +241,61 @@ export default function ResultsView({ result, onSave, onBack, saving }) {
         </div>
       )}
 
-      {/* ── Tab: Comparison ── */}
+      {/* ── vs Default ── */}
       {activeTab === 'comparison' && (
         <div className="space-y-3">
-          <p className="text-xs text-gray-500 mb-3">
-            Side-by-side comparison: your optimized stack vs AWS default equivalents.
-          </p>
-          <div className="overflow-hidden border border-gray-700/80 rounded-xl">
+          <p className="text-xs text-slate-500 mb-3">Optimized stack vs AWS default equivalents.</p>
+          <div className="overflow-hidden border border-slate-200 rounded-xl shadow-sm">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-gray-700/80 bg-gray-800/80">
-                  <th className="text-left px-4 py-3 text-gray-400 font-semibold">Category</th>
-                  <th className="text-left px-4 py-3 text-indigo-400 font-semibold">✓ Optimized</th>
-                  <th className="text-left px-4 py-3 text-gray-500 font-semibold">AWS Default</th>
-                  <th className="text-right px-4 py-3 text-green-400 font-semibold">Saves</th>
+                <tr className="border-b border-slate-200 bg-slate-50">
+                  <th className="text-left px-4 py-3 text-slate-500 font-semibold">Category</th>
+                  <th className="text-left px-4 py-3 text-blue-600 font-semibold">✓ Optimized</th>
+                  <th className="text-right px-4 py-3 text-green-600 font-semibold">Monthly cost</th>
                 </tr>
               </thead>
               <tbody>
-                {services.map((svc, i) => {
-                  const defaultSvc = result.picks?.[svc.category]
-                  // We need to look up the default cost — pass it through
-                  const defaultCostForCategory = result.defaultServiceCosts?.[svc.category] ?? null
-                  return (
-                    <tr key={i} className={`border-b border-gray-700/40 ${i % 2 === 0 ? '' : 'bg-gray-800/30'}`}>
-                      <td className="px-4 py-3 text-gray-400">
-                        {CATEGORY_ICONS[svc.category]} {CATEGORY_LABELS[svc.category]}
-                      </td>
-                      <td className="px-4 py-3 text-white font-medium">
-                        {svc.provider} — {svc.service}
-                        <div className={`text-xs font-semibold mt-0.5 ${svc.cost === 0 ? 'text-green-400' : 'text-indigo-300'}`}>
-                          {svc.cost === 0 ? 'Free' : fmt(svc.cost) + '/mo'}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-gray-500">—</td>
-                      <td className="px-4 py-3 text-right text-green-400 font-semibold">—</td>
-                    </tr>
-                  )
-                })}
+                {services.map((svc, i) => (
+                  <tr key={i} className={`border-b border-slate-100 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}>
+                    <td className="px-4 py-3 text-slate-500">
+                      {CATEGORY_ICONS[svc.category]} {CATEGORY_LABELS[svc.category]}
+                    </td>
+                    <td className="px-4 py-3 text-slate-800 font-semibold">
+                      {svc.provider} — {svc.service}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <span className={`font-extrabold ${svc.cost === 0 ? 'text-green-600' : 'text-blue-700'}`}>
+                        {svc.cost === 0 ? 'Free' : fmt(svc.cost) + '/mo'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
               <tfoot>
-                <tr className="bg-gray-800/60">
-                  <td className="px-4 py-3 text-gray-400 font-semibold">Total</td>
-                  <td className="px-4 py-3 text-indigo-300 font-bold">{fmt(optimizedCost)}/mo</td>
-                  <td className="px-4 py-3 text-gray-400 font-bold">{fmt(defaultCost)}/mo</td>
-                  <td className="px-4 py-3 text-right text-green-400 font-bold">{fmt(savings)}/mo</td>
+                <tr className="bg-blue-50 border-t border-blue-200">
+                  <td className="px-4 py-3 text-slate-700 font-bold">Total</td>
+                  <td className="px-4 py-3 text-blue-700 font-extrabold">{fmt(optimizedCost)}/mo</td>
+                  <td className="px-4 py-3 text-right text-green-600 font-bold">save {fmt(savings)}/mo</td>
                 </tr>
               </tfoot>
             </table>
           </div>
 
-          {/* Annual projection */}
-          <div className="bg-gradient-to-r from-green-900/20 to-indigo-900/20 border border-green-700/30 rounded-xl p-4">
-            <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">Annual Projection</h4>
+          {/* Annual */}
+          <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-xl p-4">
+            <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Annual Projection</h4>
             <div className="grid grid-cols-3 gap-4 text-center">
               <div>
-                <div className="text-lg font-bold text-gray-400">{fmt(defaultCost * 12)}</div>
-                <div className="text-xs text-gray-600 mt-0.5">AWS default / year</div>
+                <div className="text-lg font-extrabold text-slate-500">{fmt(defaultCost * 12)}</div>
+                <div className="text-xs text-slate-400 mt-0.5">AWS default / year</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-green-400">{fmt(savings * 12)}</div>
-                <div className="text-xs text-green-600 mt-0.5">You save / year</div>
+                <div className="text-lg font-extrabold text-green-600">{fmt(savings * 12)}</div>
+                <div className="text-xs text-green-500 mt-0.5">You save / year</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-indigo-300">{fmt(optimizedCost * 12)}</div>
-                <div className="text-xs text-indigo-600 mt-0.5">Optimized / year</div>
+                <div className="text-lg font-extrabold text-blue-700">{fmt(optimizedCost * 12)}</div>
+                <div className="text-xs text-blue-500 mt-0.5">Optimized / year</div>
               </div>
             </div>
           </div>
@@ -391,22 +304,17 @@ export default function ResultsView({ result, onSave, onBack, saving }) {
 
       {/* Actions */}
       <div className="flex gap-3 pt-2">
-        <button
-          onClick={onBack}
-          className="flex-1 border border-gray-700 text-gray-400 hover:text-white hover:border-gray-600 font-medium py-3 rounded-xl transition-all text-sm"
-        >
+        <button onClick={onBack}
+          className="flex-1 border border-slate-200 bg-white text-slate-600 hover:text-blue-600 hover:border-blue-300 font-semibold py-3 rounded-xl transition-all text-sm shadow-sm">
           ← Edit requirements
         </button>
         {user ? (
-          <button
-            onClick={onSave}
-            disabled={saving}
-            className="flex-1 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 disabled:from-indigo-900 disabled:to-indigo-900 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-all text-sm shadow-lg shadow-indigo-900/40"
-          >
+          <button onClick={onSave} disabled={saving}
+            className="flex-1 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 disabled:from-blue-300 disabled:to-blue-300 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl transition-all text-sm shadow-lg shadow-blue-200">
             {saving ? 'Saving…' : '💾 Save pipeline'}
           </button>
         ) : (
-          <div className="flex-1 bg-gray-800 border border-dashed border-gray-600 rounded-xl px-4 py-3 text-center text-sm text-gray-500">
+          <div className="flex-1 bg-blue-50 border border-dashed border-blue-300 rounded-xl px-4 py-3 text-center text-sm text-blue-500">
             Sign in to save this pipeline
           </div>
         )}
