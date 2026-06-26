@@ -8,12 +8,11 @@ import { useAuth } from '../contexts/AuthContext'
 export default function NewPipeline({ onNavigate, editPipeline, preloadedResult }) {
   const { user } = useAuth()
 
-  // If loaded from Explore, jump straight to results
   const [step, setStep] = useState(preloadedResult ? 'results' : 'form')
-  const [formData, setFormData]     = useState(preloadedResult?.params ?? null)
-  const [result, setResult]         = useState(preloadedResult?.result ?? null)
-  const [saving, setSaving]         = useState(false)
-  const [saveError, setSaveError]   = useState(null)
+  const [formData, setFormData]       = useState(preloadedResult?.params ?? null)
+  const [result, setResult]           = useState(preloadedResult?.result ?? null)
+  const [saving, setSaving]           = useState(false)
+  const [saveError, setSaveError]     = useState(null)
   const [saveSuccess, setSaveSuccess] = useState(false)
 
   function handleResults(data) {
@@ -50,17 +49,10 @@ export default function NewPipeline({ onNavigate, editPipeline, preloadedResult 
   return (
     <div className="max-w-2xl mx-auto">
       <div className="mb-6">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-gray-600 mb-3">
-          <button onClick={() => onNavigate('explore')} className="hover:text-gray-400 transition-colors">Explore</button>
-          <span>/</span>
-          <span className="text-gray-400">{step === 'form' ? 'New pipeline' : 'Results'}</span>
-        </div>
-
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-extrabold text-slate-900">
           {step === 'form' ? 'New pipeline' : pipelineName || 'Recommended stack'}
         </h1>
-        <p className="text-gray-500 text-sm mt-1">
+        <p className="text-slate-500 text-sm mt-1">
           {step === 'form'
             ? "Describe your app and we'll find the most cost-efficient stack."
             : 'Real-world cost-optimized stack vs. AWS default baseline.'}
@@ -69,35 +61,35 @@ export default function NewPipeline({ onNavigate, editPipeline, preloadedResult 
 
       {/* Step indicator */}
       <div className="flex items-center gap-3 mb-6">
-        <div className={`flex items-center gap-1.5 text-xs font-medium ${step === 'form' ? 'text-indigo-400' : 'text-gray-500'}`}>
-          <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs ${step === 'form' ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-400'}`}>
+        <div className={`flex items-center gap-1.5 text-xs font-semibold ${step === 'form' ? 'text-blue-700' : 'text-slate-400'}`}>
+          <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs ${step === 'form' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-200 text-slate-500'}`}>
             1
           </div>
           Requirements
         </div>
-        <div className="flex-1 h-px bg-gray-800" />
-        <div className={`flex items-center gap-1.5 text-xs font-medium ${step === 'results' ? 'text-indigo-400' : 'text-gray-500'}`}>
-          <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs ${step === 'results' ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-400'}`}>
+        <div className="flex-1 h-px bg-slate-200" />
+        <div className={`flex items-center gap-1.5 text-xs font-semibold ${step === 'results' ? 'text-blue-700' : 'text-slate-400'}`}>
+          <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs ${step === 'results' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-200 text-slate-500'}`}>
             2
           </div>
           Results
         </div>
       </div>
 
-      <div className="bg-gray-900/80 border border-gray-800 rounded-2xl p-6">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
         {saveSuccess && (
-          <div className="mb-4 bg-green-900/40 border border-green-700 text-green-300 rounded-xl px-4 py-3 text-sm flex items-center justify-between">
-            <span>✓ Pipeline saved!</span>
+          <div className="mb-4 bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm flex items-center justify-between shadow-sm">
+            <span className="font-semibold">✓ Pipeline saved!</span>
             <button
               onClick={() => onNavigate('dashboard')}
-              className="underline text-green-400 hover:text-green-300"
+              className="font-medium text-green-600 hover:text-green-800 transition-colors"
             >
               View dashboard →
             </button>
           </div>
         )}
         {saveError && (
-          <div className="mb-4 bg-red-900/40 border border-red-700 text-red-300 rounded-xl px-4 py-3 text-sm">
+          <div className="mb-4 bg-red-50 border border-red-200 text-red-600 rounded-xl px-4 py-3 text-sm shadow-sm">
             {saveError}
           </div>
         )}
